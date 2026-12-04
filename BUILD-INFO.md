@@ -93,3 +93,29 @@ Emscripten cross-compilation.
 
 8051/mcs51 only. AVR (avr-gcc) is NOT included and stays
 server-side.
+
+## Large-model supplement — 2026-12-04
+
+`static/sdcc-wasm/runtime-large.json` adds what `runtime.json` does not pack:
+the remaining top-level C headers and the mcs51 **large**-model libraries.
+`runtime.json` and every other file above are unchanged, so existing pinned
+consumers keep verifying the same bytes.
+
+- **Headers** (`include/*.h`, 24 files not already packed): copied from
+  `device/include` of the SDCC 4.5.0 source tarball above, after checking that
+  tarball against the SHA-256 recorded here. The five headers already packed
+  are byte-identical to the same tarball.
+- **Libraries** (`lib/large/*.lib`, 6 files): from a native SDCC 4.5.0
+  #15242 build of that release. That build's six `lib/small` libraries are
+  byte-identical to the ones packed in `runtime.json`, so both models come
+  from the same library build.
+- The same files are also published unpacked under `include/` and
+  `lib/large/` for inspection. Their corresponding source is the tarball
+  above (GPL-2.0-or-later, with the libraries' linking exception as stated in
+  their sources).
+
+Format: `{"format": 1, "supplements": "runtime.json", "files": {path: base64}}`.
+A consumer merges these entries over `runtime.json`; no packed path is
+replaced. It enables `--model-large` builds, such as CrispBASIC's STC89C52RC
+C89 profile (`--xram-loc 8`), which needs `limits.h` and the large-model
+libraries.
